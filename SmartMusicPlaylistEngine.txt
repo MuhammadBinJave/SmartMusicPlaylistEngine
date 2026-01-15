@@ -1,0 +1,140 @@
+import java.util.*;
+
+class Song {
+    String name;
+    String mood;
+    int playCount;
+
+    Song(String name, String mood) {
+        this.name = name;
+        this.mood = mood;
+        this.playCount = 0;
+    }
+}
+
+class Node {
+    Song song;
+    Node prev, next;
+
+    Node(Song song) {
+        this.song = song;
+    }
+}
+
+public class SmartMusicPlaylistEngine {
+
+    static HashMap<String, Song> songLibrary = new HashMap<>();
+    static Stack<String> undoStack = new Stack<>();
+    static Node head = null, tail = null, current = null;
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        int choice;
+
+        do {
+            System.out.println("\n--- Smart Music Playlist Engine ---");
+            System.out.println("1. Add Song");
+            System.out.println("2. Play Next Song");
+            System.out.println("3. Play Previous Song");
+            System.out.println("4. Undo Last Action");
+            System.out.println("5. Show Most Played Songs");
+            System.out.println("6. Exit");
+            System.out.print("Enter choice: ");
+
+            choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1:
+                    addSong();
+                    break;
+                case 2:
+                    playNext();
+                    break;
+                case 3:
+                    playPrevious();
+                    break;
+                case 4:
+                    undoAction();
+                    break;
+                case 5:
+                    showMostPlayed();
+                    break;
+                case 6:
+                    System.out.println("Exiting...");
+                    break;
+                default:
+                    System.out.println("Invalid choice");
+            }
+
+        } while (choice != 6);
+    }
+
+    static void addSong() {
+        System.out.print("Enter Song Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Mood: ");
+        String mood = sc.nextLine();
+
+        Song song = new Song(name, mood);
+        songLibrary.put(name, song);
+
+        Node node = new Node(song);
+
+        if (head == null) {
+            head = tail = current = node;
+        } else {
+            tail.next = node;
+            node.prev = tail;
+            tail = node;
+        }
+
+        undoStack.push("Added song: " + name);
+        System.out.println("Song added successfully");
+    }
+
+    static void playNext() {
+        if (current == null) {
+            System.out.println("No songs available");
+            return;
+        }
+
+        System.out.println("Playing: " + current.song.name + " | Mood: " + current.song.mood);
+        current.song.playCount++;
+
+        if (current.next != null)
+            current = current.next;
+    }
+
+    static void playPrevious() {
+        if (current == null || current.prev == null) {
+            System.out.println("No previous song");
+            return;
+        }
+
+        current = current.prev;
+        System.out.println("Playing: " + current.song.name + " | Mood: " + current.song.mood);
+        current.song.playCount++;
+    }
+
+    static void undoAction() {
+        if (undoStack.isEmpty()) {
+            System.out.println("No action to undo");
+            return;
+        }
+
+        System.out.println("Undo: " + undoStack.pop());
+    }
+
+    static void showMostPlayed() {
+        ArrayList<Song> list = new ArrayList<>(songLibrary.values());
+        list.sort((a, b) -> b.playCount - a.playCount);
+
+        System.out.println("\n--- Most Played Songs ---");
+        for (Song s : list) {
+            System.out.println(s.name + " | Mood: " + s.mood + " | Plays: " + s.playCount);
+        }
+    }
+}
